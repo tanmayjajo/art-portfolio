@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2ec">
+  <title>Artist Studio — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--ink:#292720;--muted:#777267;--paper:#f5f2ec;--card:#fffefa;--line:#e6e0d6;--accent:#59624d;--danger:#a44336}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
+    button,input,textarea,select{font:inherit}
+    .wrap{max-width:920px;margin:auto;padding:24px 18px 56px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}
+    .brand{font-family:"Playfair Display",serif;font-size:23px}
+    .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+    h1{font:600 clamp(30px,6vw,42px)/1.1 "Playfair Display",serif;margin:0 0 8px}
+    .sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #2b261408}
+    .hidden{display:none!important}
+    .field{display:grid;gap:7px;margin:15px 0}
+    label{font-size:13px;font-weight:600}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fffefa;color:var(--ink);outline:none}
+    input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #59624d18}
+    textarea{min-height:90px;resize:vertical}
+    .btn{border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.55;cursor:wait}
+    .btn.secondary{background:#eeeae2;color:var(--ink)}
+    .btn.danger{background:#f6e8e5;color:var(--danger)}
+    .top-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+    .stat{background:#ebe7de;border-radius:12px;padding:12px 16px;min-width:115px}
+    .stat strong{display:block;font-size:22px}
+    .stat span{font-size:11px;color:var(--muted)}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
+    h2{font:600 24px "Playfair Display",serif;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .art{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+    .art img{display:block;width:100%;height:190px;object-fit:cover;background:#e9e4da}
+    .art-info{padding:12px}
+    .art-title{font-weight:700;margin-bottom:4px;overflow-wrap:anywhere}
+    .meta{font-size:12px;color:var(--muted)}
+    .art-actions{display:flex;gap:7px;margin-top:12px}
+    .art-actions button{padding:8px 12px;font-size:12px}
+    .status{font-size:11px;border-radius:99px;padding:4px 8px;background:#e9eee4;color:#46513e;display:inline-block;margin-top:8px}
+    .status.off{background:#f1ece4;color:#776b5a}
+    .upload-box{border:1px dashed #c9c1b4;border-radius:13px;padding:16px;background:#faf8f3}
+    .preview{width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:10px;background:#eee9df}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .check{display:flex;align-items:center;gap:9px;font-size:13px;margin:15px 0}
+    .check input{width:auto}
+    .notice{font-size:12px;color:var(--muted);line-height:1.5}
+    .message{padding:12px 14px;border-radius:10px;margin:12px 0;font-size:13px;line-height:1.4}
+    .message.error{background:#f8e9e6;color:#8d3329}
+    .message.ok{background:#eaf0e5;color:#43523b}
+    .empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+    .modal-backdrop{position:fixed;inset:0;background:#17161188;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;z-index:5}
+    .modal{width:min(600px,100%);margin:20px 0;background:var(--paper);border-radius:18px;padding:20px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .x{border:0;background:transparent;font-size:25px;cursor:pointer;color:var(--muted)}
+    footer{margin-top:28px;color:var(--muted);font-size:11px;text-align:center}
+    @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art img{height:210px}}
+    @media(max-width:430px){.wrap{padding:18px 13px 40px}.panel{padding:17px}.grid{gap:9px}.art img{height:145px}.art-info{padding:10px}.art-actions{gap:5px}.art-actions button{padding:8px 10px}.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Private workspace</div>
+        <div class="brand">Artist Studio</div>
+      </div>
+      <button id="logoutBtn" class="btn secondary hidden" type="button">Log out</button>
+    </header>
+
+    <section id="loginView" class="panel">
+      <div class="eyebrow">Welcome back</div>
+      <h1>Sign in to your studio.</h1>
+      <p class="sub">Manage your artwork and keep your portfolio up to date.</p>
+      <form id="loginForm">
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <div id="loginMessage" aria-live="polite"></div>
+        <button id="loginBtn" class="btn" type="submit">Sign in</button>
+      </form>
+      <p class="notice">This area is private. If you cannot sign in, check the email and password created in Supabase Authentication.</p>
+    </section>
+
+    <section id="dashboardView" class="hidden">
+      <div class="eyebrow">Your creative archive</div>
+      <h1>Good to see you.</h1>
+      <p class="sub">Add new work, refine details and curate what visitors can see.</p>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong><span>Total artworks</span></div>
+        <div class="stat"><strong id="publishedCount">0</strong><span>Published</span></div>
+      </div>
+      <div class="top-actions">
+        <button id="addBtn" class="btn" type="button">＋ Add artwork</button>
+        <button id="refreshBtn" class="btn secondary" type="button">Refresh</button>
+      </div>
+      <div class="section-head"><h2>Your artworks</h2></div>
+      <div id="artGrid" class="grid"></div>
+      <div id="dashboardMessage" aria-live="polite"></div>
+    </section>
+
+    <footer>Artist Studio · Private portfolio manager</footer>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formHeading">
+    <section class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Artwork details</div>
+          <h2 id="formHeading">Add artwork</h2>
+        </div>
+        <button id="closeModal" class="x" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="artForm">
+        <div class="field">
+          <label for="artFile">Artwork image</label>
+          <div class="upload-box">
+            <input id="artFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="notice">Choose a clear photo from your phone. PNG, JPG or WebP; maximum 10 MB.</p>
+            <img id="imagePreview" class="preview hidden" alt="Selected artwork preview">
+          </div>
+        </div>
+        <div class="field"><label for="artTitle">Title *</label><input id="artTitle" maxlength="120" required placeholder="e.g. Quiet Afternoon"></div>
+        <div class="field"><label for="artCategory">Category *</label>
+          <select id="artCategory" required>
+            <option>Painting</option><option>Sketch</option><option>Drawing</option><option>3D &amp; Texture</option><option>Illustration</option><option>Other</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="field"><label for="artYear">Year</label><input id="artYear" type="number" min="1900" max="2100" placeholder="2026"></div>
+          <div class="field"><label for="artDescription">Description</label><input id="artDescription" maxlength="240" placeholder="Optional, one line"></div>
+        </div>
+        <label class="check"><input id="artPublished" type="checkbox" checked> Publish on my public portfolio</label>
+        <div id="formMessage" aria-live="polite"></div>
+        <div class="top-actions">
+          <button id="saveBtn" class="btn" type="submit">Save artwork</button>
+          <button id="cancelBtn" class="btn secondary" type="button">Cancel</button>
+        </div>
+        <p class="notice">The original image is saved separately. Optimised WebP versions are used for faster gallery loading.</p>
+      </form>
+    </section>
+  </div>
+
+<script>
+(() => {
+  // Replace these two placeholders with your Supabase Project URL and Publishable key.
+  const SUPABASE_URL = "https://zcifvbezwqswichztbzm.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M7BjfCuivoIaAMX8rgYdSA_42db_-9-";
+  const BUCKET = "artworks";
+
+  if (!window.supabase) {
+    alert("Could not load Supabase. Check your internet connection and reload.");
+    return;
+  }
+  if (SUPABASE_URL.startsWith("YOUR_") || SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_")) {
+    document.getElementById("loginMessage").innerHTML =
+      '<div class="message error">Setup needed: add your Supabase Project URL and Publishable key in admin.html first.</div>';
+    return;
+  }
+
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let currentItems = [];
+  let editingItem = null;
+  let selectedFile = null;
+
+  function message(target, text, type = "error") {
+    $(target).innerHTML = text ? `<div class="message ${type}">${escapeHtml(text)}</div>` : "";
+  }
+  function escapeHtml(value = "") {
+    return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+  function safeFileName(name) {
+    return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(-90);
+  }
+  function publicUrl(path) {
+    return client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  function setBusy(busy, label = "Saving…") {
+    $("saveBtn").disabled = busy;
+    $("saveBtn").textContent = busy ? label : "Save artwork";
+  }
+
+  async function makeWebp(file, maxSide, quality) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image conversion failed.")), "image/webp", quality);
+    });
+    return blob;
+  }
+
+  async function uploadFile(file, path, contentType) {
+    const { error } = await client.storage.from(BUCKET).upload(path, file, {
+      contentType, cacheControl: "31536000", upsert: false
+    });
+    if (error) throw error;
+    return path;
+  }
+
+  async function saveArtwork(event) {
+    event.preventDefault();
+    const title = $("artTitle").value.trim();
+    if (!title) return message("formMessage", "Please enter an artwork title.");
+    if (!editingItem && !selectedFile) return message("formMessage", "Please choose an artwork image.");
+    if (selectedFile && selectedFile.size > 10 * 1024 * 1024) return message("formMessage", "Image must be smaller than 10 MB.");
+
+    setBusy(true, "Preparing image…");
+    message("formMessage", "");
+    let uploadedPaths = [];
+    try {
+      let imagePath = editingItem?.image_path || null;
+      let originalPath = editingItem?.original_path || null;
+      let thumbnailPath = editingItem?.thumbnail_path || null;
+
+      if (selectedFile) {
+        const id = crypto.randomUUID();
+        const ext = selectedFile.type === "image/png" ? "png" : selectedFile.type === "image/webp" ? "webp" : "jpg";
+        const original = `originals/${id}.${ext}`;
+        const display = `display/${id}.webp`;
+        const thumb = `thumbnails/${id}.webp`;
+
+        setBusy(true, "Optimising image…");
+        const displayBlob = await makeWebp(selectedFile, 1800, 0.84);
+        const thumbBlob = await makeWebp(selectedFile, 600, 0.78);
+
+        setBusy(true, "Uploading image…");
+        await uploadFile(selectedFile, original, selectedFile.type); uploadedPaths.push(original);
+        await uploadFile(displayBlob, display, "image/webp"); uploadedPaths.push(display);
+        await uploadFile(thumbBlob, thumb, "image/webp"); uploadedPaths.push(thumb);
+
+        imagePath = display;
+        originalPath = original;
+        thumbnailPath = thumb;
+      }
+
+      const payload = {
+        title,
+        description: $("artDescription").value.trim() || null,
+        category: $("artCategory").value,
+        year: $("artYear").value ? Number($("artYear").value) : null,
+        image_path: imagePath,
+        original_path: originalPath,
+        thumbnail_path: thumbnailPath,
+        is_published: $("artPublished").checked
+      };
+
+      setBusy(true, "Saving details…");
+      let result;
+      if (editingItem) {
+        result = await client.from("artworks").update(payload).eq("id", editingItem.id);
+      } else {
+        result = await client.from("artworks").insert(payload);
+      }
+      if (result.error) throw result.error;
+
+      // When replacing an image, remove the old files only after the database update succeeds.
+      if (editingItem && selectedFile) {
+        const oldPaths = [editingItem.original_path, editingItem.image_path, editingItem.thumbnail_path].filter(Boolean);
+        if (oldPaths.length) {
+          const { error: removeError } = await client.storage.from(BUCKET).remove(oldPaths);
+          if (removeError) console.warn("Old image cleanup needs attention:", removeError.message);
+        }
+      }
+
+      closeModal();
+      message("dashboardMessage", editingItem ? "Artwork updated." : "Artwork added to your portfolio.", "ok");
+      await loadArtworks();
+    } catch (error) {
+      // Clean up newly uploaded files if saving the database record failed.
+      if (uploadedPaths.length) await client.storage.from(BUCKET).remove(uploadedPaths);
+      message("formMessage", error.message || "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function renderArtworks() {
+    $("totalCount").textContent = currentItems.length;
+    $("publishedCount").textContent = currentItems.filter(item => item.is_published).length;
+    const grid = $("artGrid");
+    if (!currentItems.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Your gallery is waiting for its first artwork.<br>Tap <strong>Add artwork</strong> to begin.</div>';
+      return;
+    }
+    grid.innerHTML = currentItems.map(item => `
+      <article class="art">
+        <img src="${escapeHtml(publicUrl(item.thumbnail_path || item.image_path))}" alt="${escapeHtml(item.title)}" loading="lazy">
+        <div class="art-info">
+          <div class="art-title">${escapeHtml(item.title)}</div>
+          <div class="meta">${escapeHtml(item.category)}${item.year ? " · " + escapeHtml(item.year) : ""}</div>
+          <span class="status ${item.is_published ? "" : "off"}">${item.is_published ? "Published" : "Hidden"}</span>
+          <div class="art-actions">
+            <button class="btn secondary" data-edit="${escapeHtml(item.id)}" type="button">Edit</button>
+            <button class="btn danger" data-delete="${escapeHtml(item.id)}" type="button">Delete</button>
+          </div>
+        </div>
+      </article>`).join("");
+
+    grid.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => openModal(currentItems.find(x => x.id === button.dataset.edit))));
+    grid.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteArtwork(button.dataset.delete)));
+  }
+
+  async function loadArtworks() {
+    $("refreshBtn").disabled = true;
+    try {
+      const { data, error } = await client.from("artworks").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+      if (error) throw error;
+      currentItems = data || [];
+      renderArtworks();
+    } catch (error) {
+      message("dashboardMessage", "Could not load artworks: " + error.message);
+    } finally {
+      $("refreshBtn").disabled = false;
+    }
+  }
+
+  async function deleteArtwork(id) {
+    const item = currentItems.find(x => x.id === id);
+    if (!item || !confirm(`Delete "${item.title}" permanently?`)) return;
+    try {
+      const { error } = await client.from("artworks").delete().eq("id", id);
+      if (error) throw error;
+      const paths = [item.original_path, item.image_path, item.thumbnail_path].filter(Boolean);
+      if (paths.length) {
+        const { error: storageError } = await client.storage.from(BUCKET).remove(paths);
+        if (storageError) console.warn("Artwork deleted from database, but image cleanup failed:", storageError.message);
+      }
+      message("dashboardMessage", "Artwork deleted.", "ok");
+      await loadArtworks();
+    } catch (error) {
+      message("dashboardMessage", "Could not delete artwork: " + error.message);
+    }
+  }
+
+  function openModal(item = null) {
+    editingItem = item;
+    selectedFile = null;
+    $("artForm").reset();
+    $("imagePreview").classList.add("hidden");
+    $("imagePreview").removeAttribute("src");
+    $("formHeading").textContent = item ? "Edit artwork" : "Add artwork";
+    $("saveBtn").textContent = "Save artwork";
+    $("artPublished").checked = item ? item.is_published : true;
+    if (item) {
+      $("artTitle").value = item.title || "";
+      $("artCategory").value = item.category || "Other";
+      $("artYear").value = item.year || "";
+      $("artDescription").value = item.description || "";
+      $("imagePreview").src = publicUrl(item.image_path);
+      $("imagePreview").classList.remove("hidden");
+    }
+    message("formMessage", "");
+    $("modalBackdrop").classList.remove("hidden");
+  }
+  function closeModal() {
+    $("modalBackdrop").classList.add("hidden");
+    $("artFile").value = "";
+    selectedFile = null;
+    editingItem = null;
+  }
+
+  $("artFile").addEventListener("change", event => {
+    selectedFile = event.target.files?.[0] || null;
+    if (!selectedFile) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(selectedFile.type)) {
+      selectedFile = null;
+      event.target.value = "";
+      return message("formMessage", "Please choose a PNG, JPG or WebP image.");
+    }
+    if (selectedFile.size > 10 * 1024 * 1024) {
+      selectedFile = null;
+      event.target.value = "";
+      return message("formMessage", "Image must be smaller than 10 MB.");
+    }
+    $("imagePreview").src = URL.createObjectURL(selectedFile);
+    $("imagePreview").classList.remove("hidden");
+    message("formMessage", "");
+  });
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("loginBtn").disabled = true;
+    message("loginMessage", "");
+    const { error } = await client.auth.signInWithPassword({
+      email: $("email").value.trim(), password: $("password").value
+    });
+    $("loginBtn").disabled = false;
+    if (error) return message("loginMessage", error.message);
+    await showDashboard();
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await client.auth.signOut();
+    showLogin();
+  });
+  $("addBtn").addEventListener("click", () => openModal());
+  $("refreshBtn").addEventListener("click", loadArtworks);
+  $("artForm").addEventListener("submit", saveArtwork);
+  $("closeModal").addEventListener("click", closeModal);
+  $("cancelBtn").addEventListener("click", closeModal);
+  $("modalBackdrop").addEventListener("click", event => { if (event.target === $("modalBackdrop")) closeModal(); });
+
+  function showLogin() {
+    $("loginView").classList.remove("hidden");
+    $("dashboardView").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+  }
+  async function showDashboard() {
+    $("loginView").classList.add("hidden");
+    $("dashboardView").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    await loadArtworks();
+  }
+
+  client.auth.onAuthStateChange((_event, session) => {
+    if (session) showDashboard();
+    else showLogin();
+  });
+  client.auth.getSession().then(({ data }) => {
+    if (data.session) showDashboard();
+    else showLogin();
+  });
+})();
+</script>
+</body>
+</html>
