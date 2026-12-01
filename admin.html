@@ -63,6 +63,8 @@
     .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
     .x{border:0;background:transparent;font-size:25px;cursor:pointer;color:var(--muted)}
     footer{margin-top:28px;color:var(--muted);font-size:11px;text-align:center}
+    .back-to-portfolio {display: inline-block;color: inherit;text-decoration: none;font-size: 14px;opacity: 0.75;margin-top: 20px;}
+    .back-to-portfolio:hover {opacity: 1;text-decoration: underline;}
     @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art img{height:210px}}
     @media(max-width:430px){.wrap{padding:18px 13px 40px}.panel{padding:17px}.grid{gap:9px}.art img{height:145px}.art-info{padding:10px}.art-actions{gap:5px}.art-actions button{padding:8px 10px}.row{grid-template-columns:1fr}}
   </style>
@@ -78,6 +80,7 @@
     </header>
 
     <section id="loginView" class="panel">
+      <a href="index.html" class="back-to-portfolio"> ← Back to Portfolio </a>
       <div class="eyebrow">Welcome back</div>
       <h1>Sign in to your studio.</h1>
       <p class="sub">Manage your artwork and keep your portfolio up to date.</p>
