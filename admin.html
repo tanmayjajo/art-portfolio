@@ -4,69 +4,258 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f2ec">
-  <title>Artist Studio — Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Chetna's Studio — Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234e5843'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' fill='%23f5f2ec' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{--ink:#292720;--muted:#777267;--paper:#f5f2ec;--card:#fffefa;--line:#e6e0d6;--accent:#59624d;--danger:#a44336}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
-    button,input,textarea,select{font:inherit}
-    .wrap{max-width:920px;margin:auto;padding:24px 18px 56px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}
-    .brand{font-family:"Playfair Display",serif;font-size:23px}
-    .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-    h1{font:600 clamp(30px,6vw,42px)/1.1 "Playfair Display",serif;margin:0 0 8px}
-    .sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #2b261408}
-    .hidden{display:none!important}
-    .field{display:grid;gap:7px;margin:15px 0}
-    label{font-size:13px;font-weight:600}
-    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fffefa;color:var(--ink);outline:none}
-    input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #59624d18}
-    textarea{min-height:90px;resize:vertical}
-    .btn{border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:white;font-weight:600;cursor:pointer}
-    .btn:disabled{opacity:.55;cursor:wait}
-    .btn.secondary{background:#eeeae2;color:var(--ink)}
-    .btn.danger{background:#f6e8e5;color:var(--danger)}
-    .top-actions{display:flex;gap:9px;flex-wrap:wrap}
-    .stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-    .stat{background:#ebe7de;border-radius:12px;padding:12px 16px;min-width:115px}
-    .stat strong{display:block;font-size:22px}
-    .stat span{font-size:11px;color:var(--muted)}
-    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
-    h2{font:600 24px "Playfair Display",serif;margin:0}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-    .art{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
-    .art img{display:block;width:100%;height:190px;object-fit:cover;background:#e9e4da}
-    .art-info{padding:12px}
-    .art-title{font-weight:700;margin-bottom:4px;overflow-wrap:anywhere}
-    .meta{font-size:12px;color:var(--muted)}
-    .art-actions{display:flex;gap:7px;margin-top:12px}
-    .art-actions button{padding:8px 12px;font-size:12px}
-    .status{font-size:11px;border-radius:99px;padding:4px 8px;background:#e9eee4;color:#46513e;display:inline-block;margin-top:8px}
-    .status.off{background:#f1ece4;color:#776b5a}
-    .upload-box{border:1px dashed #c9c1b4;border-radius:13px;padding:16px;background:#faf8f3}
-    .preview{width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:10px;background:#eee9df}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .check{display:flex;align-items:center;gap:9px;font-size:13px;margin:15px 0}
-    .check input{width:auto}
-    .notice{font-size:12px;color:var(--muted);line-height:1.5}
-    .message{padding:12px 14px;border-radius:10px;margin:12px 0;font-size:13px;line-height:1.4}
-    .message.error{background:#f8e9e6;color:#8d3329}
-    .message.ok{background:#eaf0e5;color:#43523b}
-    .empty{padding:30px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
-    .modal-backdrop{position:fixed;inset:0;background:#17161188;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;z-index:5}
-    .modal{width:min(600px,100%);margin:20px 0;background:var(--paper);border-radius:18px;padding:20px}
-    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-    .x{border:0;background:transparent;font-size:25px;cursor:pointer;color:var(--muted)}
-    footer{margin-top:28px;color:var(--muted);font-size:11px;text-align:center}
-    .back-to-portfolio {display: inline-block;color: inherit;text-decoration: none;font-size: 14px;opacity: 0.75;margin-top: 20px;}
-    .back-to-portfolio:hover {opacity: 1;text-decoration: underline;}
-    @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art img{height:210px}}
-    @media(max-width:430px){.wrap{padding:18px 13px 40px}.panel{padding:17px}.grid{gap:9px}.art img{height:145px}.art-info{padding:10px}.art-actions{gap:5px}.art-actions button{padding:8px 10px}.row{grid-template-columns:1fr}}
+    :root {
+      --ink: #22201b;
+      --muted: #6e695f;
+      --paper: #f5f2ec;
+      --card: #fffefa;
+      --line: #e2dcd1;
+      --accent: #4e5843;
+      --gold: #8c6d2e;
+      --danger: #a44336;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    .wrap { max-width: 940px; margin: auto; padding: 24px 18px 60px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 600; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    h1 { font: 500 clamp(32px, 6vw, 46px)/1.08 "Cormorant Garamond", Georgia, serif; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 24px; line-height: 1.55; font-size: 15px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 30px rgba(43, 38, 20, 0.04);
+    }
+    .page-panel { margin-bottom: 22px; }
+    .page-panel summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      list-style: none;
+    }
+    .page-panel summary::-webkit-details-marker { display: none; }
+    .page-panel summary::after {
+      content: "＋";
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .page-panel[open] summary::after { content: "−"; }
+    .form-subhead {
+      font: 600 11px "Plus Jakarta Sans", sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 24px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .hidden { display: none !important; }
+    .field { display: grid; gap: 7px; margin: 16px 0; }
+    label { font-size: 13px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #fffefa;
+      color: var(--ink);
+      outline: none;
+      font-size: 15px;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(78, 88, 67, 0.14);
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 11px 20px;
+      background: var(--ink);
+      color: white;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover { background: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn.secondary { background: #eae5dc; color: var(--ink); }
+    .btn.secondary:hover { background: #dfd9ce; }
+    .btn.danger { background: #f6e8e5; color: var(--danger); }
+    .btn.danger:hover { background: #edd8d4; }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    /* Artist Portrait Bar */
+    .portrait-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .portrait-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .portrait-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e9e4da;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .portrait-title { font-weight: 600; font-size: 14.5px; margin-bottom: 2px; }
+    .portrait-sub { font-size: 12.5px; color: var(--muted); }
+
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+    .stat { background: #ebe6dc; border-radius: 12px; padding: 13px 18px; min-width: 120px; }
+    .stat strong { display: block; font-size: 24px; font-family: "Cormorant Garamond", Georgia, serif; }
+    .stat span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 16px;
+      flex-wrap: wrap;
+    }
+    h2 { font: 500 28px "Cormorant Garamond", Georgia, serif; margin: 0; }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .art {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
+    .art img { display: block; width: 100%; height: 200px; object-fit: contain; background: #e9e4da; }
+    .art-info { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+    .art-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 21px; font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .status {
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 99px;
+      padding: 4px 9px;
+      background: #e7ede2;
+      color: #425039;
+    }
+    .status.off { background: #f1ece4; color: #776b5a; }
+    .status.hero-badge { background: #f4ecd8; color: var(--gold); }
+    .art-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 14px; }
+    .art-actions button { min-height: 38px; padding: 8px 13px; font-size: 12.5px; flex: 1; }
+
+    .upload-box { border: 1px dashed #c4bcb0; border-radius: 13px; padding: 16px; background: #faf8f3; }
+    .preview { width: 100%; max-height: 250px; object-fit: contain; border-radius: 10px; margin-top: 10px; background: #eee9df; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .check-group { display: grid; gap: 10px; margin: 16px 0; padding: 12px 14px; background: #faf8f3; border: 1px solid var(--line); border-radius: 12px; }
+    .check { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; cursor: pointer; line-height: 1.4; }
+    .check input { width: 18px; height: 18px; min-height: auto; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .check small { display: block; color: var(--muted); font-size: 12px; }
+
+    .notice { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .message { padding: 12px 14px; border-radius: 10px; margin: 14px 0; font-size: 13.5px; line-height: 1.45; }
+    .message.error { background: #f8e9e6; color: #8d3329; }
+    .message.ok { background: #eaf0e5; color: #43523b; }
+    .empty { padding: 36px 15px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 22, 17, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      z-index: 20;
+    }
+    .modal { width: min(600px, 100%); margin: 16px 0; background: var(--paper); border-radius: 18px; padding: 22px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .x { border: 0; background: transparent; font-size: 28px; cursor: pointer; color: var(--muted); padding: 4px 8px; }
+    footer { margin-top: 36px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (min-width: 700px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .art img { height: 215px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 18px 14px 44px; }
+      .panel { padding: 18px; }
+      .grid { gap: 10px; }
+      .art img { height: 155px; }
+      .art-info { padding: 11px; }
+      .art-title { font-size: 18px; }
+      .row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -74,43 +263,117 @@
     <header>
       <div>
         <div class="eyebrow">Private workspace</div>
-        <div class="brand">Artist Studio</div>
+        <div class="brand">Chetna's Studio</div>
       </div>
-      <button id="logoutBtn" class="btn secondary hidden" type="button">Log out</button>
+      <div class="top-actions">
+        <a href="index.html" class="btn secondary" style="display:inline-flex;align-items:center;text-decoration:none;">View Portfolio ↗</a>
+        <button id="logoutBtn" class="btn secondary hidden" type="button">Log out</button>
+      </div>
     </header>
 
     <section id="loginView" class="panel">
-      <a href="index.html" class="back-to-portfolio"> ← Back to Portfolio </a>
       <div class="eyebrow">Welcome back</div>
       <h1>Sign in to your studio.</h1>
-      <p class="sub">Manage your artwork and keep your portfolio up to date.</p>
+      <p class="sub">Upload new paintings, organize mediums, and update your portfolio.</p>
       <form id="loginForm">
         <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
         <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
         <div id="loginMessage" aria-live="polite"></div>
         <button id="loginBtn" class="btn" type="submit">Sign in</button>
       </form>
-      <p class="notice">This area is private. If you cannot sign in, check the email and password created in Supabase Authentication.</p>
     </section>
 
     <section id="dashboardView" class="hidden">
-      <div class="eyebrow">Your creative archive</div>
-      <h1>Good to see you.</h1>
-      <p class="sub">Add new work, refine details and curate what visitors can see.</p>
+      <div class="eyebrow">Portfolio Manager</div>
+      <h1>Hi Chetna.</h1>
+      <p class="sub">Upload your artwork, pick your featured hero piece, or update your artist photo.</p>
+
+      <!-- Artist Portrait Manager -->
+      <div class="portrait-card">
+        <div class="portrait-left">
+          <img id="adminPortraitPreview" class="portrait-thumb" src="" alt="Your portrait">
+          <div>
+            <div class="portrait-title">Your Artist Photo</div>
+            <div class="portrait-sub" id="portraitStatus">Shown in the About section on your portfolio</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <input id="portraitFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
+          <button id="uploadPortraitBtn" class="btn secondary" type="button" style="min-height:38px;padding:8px 15px;font-size:12.5px;">Update Photo</button>
+          <button id="removePortraitBtn" class="btn danger hidden" type="button" style="min-height:38px;padding:8px 13px;font-size:12.5px;">Remove</button>
+        </div>
+      </div>
+
+      <!-- Page text manager -->
+      <details class="panel page-panel" id="pagePanel">
+        <summary>Landing page text &amp; contact</summary>
+        <p class="sub" style="margin:14px 0 0">Edit the words on the public portfolio. Leave a field empty to hide it; changes go live when you save.</p>
+        <form id="pageForm">
+          <h3 class="form-subhead">Hero</h3>
+          <div class="row">
+            <div class="field"><label for="pageName">Artist name</label><input id="pageName" maxlength="80"></div>
+            <div class="field"><label for="pageEyebrow">Small label above name</label><input id="pageEyebrow" maxlength="80"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="pageHeadline">Headline</label><input id="pageHeadline" maxlength="80"></div>
+            <div class="field"><label for="pageAccent">Italic part of headline</label><input id="pageAccent" maxlength="80"></div>
+          </div>
+          <div class="field"><label for="pageIntro">Intro paragraph</label><textarea id="pageIntro" maxlength="320"></textarea></div>
+          <div class="field"><label for="pageAvailability">Availability line</label><input id="pageAvailability" maxlength="80" placeholder="Open for commissions"></div>
+
+          <h3 class="form-subhead">Work section</h3>
+          <div class="row">
+            <div class="field"><label for="pageWorksEyebrow">Small label</label><input id="pageWorksEyebrow" maxlength="80"></div>
+            <div class="field"><label for="pageWorksHeading">Heading</label><input id="pageWorksHeading" maxlength="80"></div>
+          </div>
+          <div class="field"><label for="pageWorksNote">Note</label><input id="pageWorksNote" maxlength="160"></div>
+
+          <h3 class="form-subhead">About</h3>
+          <div class="row">
+            <div class="field"><label for="pageAboutEyebrow">Small label</label><input id="pageAboutEyebrow" maxlength="80"></div>
+            <div class="field"><label for="pageAboutHeading">Heading</label><input id="pageAboutHeading" maxlength="80"></div>
+          </div>
+          <div class="field"><label for="pageAbout">About text</label><textarea id="pageAbout" maxlength="2000" style="min-height:140px"></textarea></div>
+          <div class="field"><label for="pageCapabilities">Tags (comma separated)</label><input id="pageCapabilities" maxlength="200" placeholder="Portraits, Custom paintings"></div>
+
+          <h3 class="form-subhead">Contact</h3>
+          <div class="row">
+            <div class="field"><label for="pageContactEyebrow">Small label</label><input id="pageContactEyebrow" maxlength="80"></div>
+            <div class="field"><label for="pageContactHeading">Heading</label><input id="pageContactHeading" maxlength="80"></div>
+          </div>
+          <div class="field"><label for="pageContactText">Text</label><textarea id="pageContactText" maxlength="320"></textarea></div>
+          <div class="row">
+            <div class="field"><label for="pageEmail">Email</label><input id="pageEmail" type="email" maxlength="120"></div>
+            <div class="field"><label for="pageInstagram">Instagram URL</label><input id="pageInstagram" maxlength="200" placeholder="https://instagram.com/..."></div>
+          </div>
+          <div class="field"><label for="pageWhatsapp">WhatsApp number (optional)</label><input id="pageWhatsapp" maxlength="30" placeholder="919876543210"></div>
+
+          <div id="pageMessage" aria-live="polite"></div>
+          <div class="top-actions">
+            <button id="savePageBtn" class="btn" type="submit">Save page text</button>
+          </div>
+        </form>
+      </details>
+
       <div class="stats">
         <div class="stat"><strong id="totalCount">0</strong><span>Total artworks</span></div>
         <div class="stat"><strong id="publishedCount">0</strong><span>Published</span></div>
       </div>
+
       <div class="top-actions">
         <button id="addBtn" class="btn" type="button">＋ Add artwork</button>
         <button id="refreshBtn" class="btn secondary" type="button">Refresh</button>
       </div>
-      <div class="section-head"><h2>Your artworks</h2></div>
+
+      <div class="section-head">
+        <h2>Your artworks</h2>
+        <div id="adminFilters" class="filter-pills"></div>
+      </div>
       <div id="artGrid" class="grid"></div>
       <div id="dashboardMessage" aria-live="polite"></div>
     </section>
 
-    <footer>Artist Studio · Private portfolio manager</footer>
+    <footer>Chetna Jajotar · Private Studio Manager</footer>
   </main>
 
   <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formHeading">
@@ -124,65 +387,113 @@
       </div>
       <form id="artForm">
         <div class="field">
-          <label for="artFile">Artwork image</label>
+          <label for="artFile">Artwork photo</label>
           <div class="upload-box">
             <input id="artFile" type="file" accept="image/png,image/jpeg,image/webp">
-            <p class="notice">Choose a clear photo from your phone. PNG, JPG or WebP; maximum 10 MB.</p>
+            <p class="notice">Choose a clear photo from your phone. PNG, JPG or WebP; max 10 MB.</p>
             <img id="imagePreview" class="preview hidden" alt="Selected artwork preview">
           </div>
         </div>
-        <div class="field"><label for="artTitle">Title *</label><input id="artTitle" maxlength="120" required placeholder="e.g. Quiet Afternoon"></div>
-        <div class="field"><label for="artCategory">Category *</label>
-          <select id="artCategory" required>
-            <option>Painting</option><option>Sketch</option><option>Drawing</option><option>3D &amp; Texture</option><option>Illustration</option><option>Other</option>
-          </select>
+
+        <div class="field">
+          <label for="artTitle">Title *</label>
+          <input id="artTitle" maxlength="120" required placeholder="e.g. Evening Light">
         </div>
+
         <div class="row">
-          <div class="field"><label for="artYear">Year</label><input id="artYear" type="number" min="1900" max="2100" placeholder="2026"></div>
-          <div class="field"><label for="artDescription">Description</label><input id="artDescription" maxlength="240" placeholder="Optional, one line"></div>
+          <div class="field">
+            <label for="artCategorySelect">Category / Medium *</label>
+            <select id="artCategorySelect"></select>
+          </div>
+          <div class="field">
+            <label for="artYear">Year</label>
+            <input id="artYear" type="number" min="1900" max="2100" placeholder="2026">
+          </div>
         </div>
-        <label class="check"><input id="artPublished" type="checkbox" checked> Publish on my public portfolio</label>
+
+        <div class="field hidden" id="customCategoryWrap">
+          <label for="artCustomCategory">New Category Name *</label>
+          <input id="artCustomCategory" maxlength="40" placeholder="e.g. Watercolor, Gouache, Charcoal">
+        </div>
+
+        <div class="field">
+          <label for="artDescription">Size &amp; Notes (optional)</label>
+          <textarea id="artDescription" maxlength="320" placeholder="e.g. 16 × 20 in · Acrylic on canvas"></textarea>
+        </div>
+
+        <div class="check-group">
+          <label class="check">
+            <input id="artPublished" type="checkbox" checked>
+            <span><strong>Show on public portfolio</strong><small>Uncheck to keep this piece saved as a private draft.</small></span>
+          </label>
+          <label class="check">
+            <input id="artIsHero" type="checkbox">
+            <span><strong>Set as Featured Hero Artwork</strong><small>Displays this painting at the very top of your landing page (replaces any previous hero piece).</small></span>
+          </label>
+        </div>
+
         <div id="formMessage" aria-live="polite"></div>
         <div class="top-actions">
           <button id="saveBtn" class="btn" type="submit">Save artwork</button>
           <button id="cancelBtn" class="btn secondary" type="button">Cancel</button>
         </div>
-        <p class="notice">The original image is saved separately. Optimised WebP versions are used for faster gallery loading.</p>
       </form>
     </section>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
-  // Replace these two placeholders with your Supabase Project URL and Publishable key.
   const SUPABASE_URL = "https://zcifvbezwqswichztbzm.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M7BjfCuivoIaAMX8rgYdSA_42db_-9-";
   const BUCKET = "artworks";
+  const PORTRAIT_PATH = "profile/artist-portrait.webp";
+  const SETTINGS_PATH = "profile/site-settings.json";
+  const DEFAULT_CATEGORIES = ["Acrylic", "Oil", "Pencil"];
+
+  const DEFAULT_PROFILE = {
+    name: "Chetna Jajotar",
+    eyebrow: "Paintings & drawings",
+    headline: "Chetna",
+    headlineAccent: "Jajotar",
+    introduction: "I'm 19. I paint in acrylic and oil and draw in pencil. Most of the work here is portraits, animals, and pieces I made because I couldn't stop thinking about them.",
+    availability: "Open for commissions",
+    worksEyebrow: "Portfolio",
+    worksHeading: "Selected work",
+    worksNote: "Filter by medium, or click a piece to see it full size.",
+    aboutEyebrow: "About",
+    aboutHeading: "A bit about me",
+    about: `I'm Chetna, 19. I paint mostly in acrylic and oil, and I draw in pencil too.
+
+I take commissions for portraits, custom paintings, and other projects. If you have an idea, email me and we can work out the size, price, and timeline together.`,
+    capabilities: ["Portraits", "Custom paintings", "Acrylic & oil", "Pencil drawings"],
+    contactEyebrow: "Commissions",
+    contactHeading: "Want something painted?",
+    contactText: "Tell me what you have in mind — the subject, roughly what size, and when you need it. I'll get back to you with what's possible.",
+    email: "chetnajajotar1810@gmail.com",
+    instagram: "https://www.instagram.com/chetnas_art_gallery",
+    whatsapp: ""
+  };
 
   if (!window.supabase) {
     alert("Could not load Supabase. Check your internet connection and reload.");
-    return;
-  }
-  if (SUPABASE_URL.startsWith("YOUR_") || SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_")) {
-    document.getElementById("loginMessage").innerHTML =
-      '<div class="message error">Setup needed: add your Supabase Project URL and Publishable key in admin.html first.</div>';
     return;
   }
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
   let currentItems = [];
+  let adminFilter = "All";
   let editingItem = null;
   let selectedFile = null;
+  let dashboardReady = false;
+  let lastFocusedAdmin = null;
 
   function message(target, text, type = "error") {
     $(target).innerHTML = text ? `<div class="message ${type}">${escapeHtml(text)}</div>` : "";
   }
   function escapeHtml(value = "") {
     return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-  }
-  function safeFileName(name) {
-    return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(-90);
   }
   function publicUrl(path) {
     return client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
@@ -201,25 +512,204 @@
     const ctx = canvas.getContext("2d");
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob = await new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image conversion failed.")), "image/webp", quality);
     });
-    return blob;
   }
 
-  async function uploadFile(file, path, contentType) {
+  async function uploadFile(file, path, contentType, upsert = false) {
     const { error } = await client.storage.from(BUCKET).upload(path, file, {
-      contentType, cacheControl: "31536000", upsert: false
+      contentType, cacheControl: "3600", upsert
     });
     if (error) throw error;
     return path;
   }
 
+  // Landing page text (stored as JSON in the existing public bucket)
+  async function loadPageSettings() {
+    let saved = {};
+    try {
+      const res = await fetch(`${publicUrl(SETTINGS_PATH)}?v=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) saved = await res.json();
+    } catch (e) {
+      // No saved text yet: the form shows the built-in defaults.
+    }
+    const p = { ...DEFAULT_PROFILE, ...(saved && typeof saved === "object" ? saved : {}) };
+    if (!Array.isArray(p.capabilities)) p.capabilities = DEFAULT_PROFILE.capabilities;
+    fillPageForm(p);
+  }
+
+  function fillPageForm(p) {
+    $("pageName").value = p.name || "";
+    $("pageEyebrow").value = p.eyebrow || "";
+    $("pageHeadline").value = p.headline || "";
+    $("pageAccent").value = p.headlineAccent || "";
+    $("pageIntro").value = p.introduction || "";
+    $("pageAvailability").value = p.availability || "";
+    $("pageWorksEyebrow").value = p.worksEyebrow || "";
+    $("pageWorksHeading").value = p.worksHeading || "";
+    $("pageWorksNote").value = p.worksNote || "";
+    $("pageAboutEyebrow").value = p.aboutEyebrow || "";
+    $("pageAboutHeading").value = p.aboutHeading || "";
+    $("pageAbout").value = p.about || "";
+    $("pageCapabilities").value = Array.isArray(p.capabilities) ? p.capabilities.join(", ") : "";
+    $("pageContactEyebrow").value = p.contactEyebrow || "";
+    $("pageContactHeading").value = p.contactHeading || "";
+    $("pageContactText").value = p.contactText || "";
+    $("pageEmail").value = p.email || "";
+    $("pageInstagram").value = p.instagram || "";
+    $("pageWhatsapp").value = p.whatsapp || "";
+  }
+
+  function collectPageSettings() {
+    return {
+      name: $("pageName").value.trim(),
+      eyebrow: $("pageEyebrow").value.trim(),
+      headline: $("pageHeadline").value.trim(),
+      headlineAccent: $("pageAccent").value.trim(),
+      introduction: $("pageIntro").value.trim(),
+      availability: $("pageAvailability").value.trim(),
+      worksEyebrow: $("pageWorksEyebrow").value.trim(),
+      worksHeading: $("pageWorksHeading").value.trim(),
+      worksNote: $("pageWorksNote").value.trim(),
+      aboutEyebrow: $("pageAboutEyebrow").value.trim(),
+      aboutHeading: $("pageAboutHeading").value.trim(),
+      about: $("pageAbout").value.trim(),
+      capabilities: $("pageCapabilities").value.split(",").map(x => x.trim()).filter(Boolean),
+      contactEyebrow: $("pageContactEyebrow").value.trim(),
+      contactHeading: $("pageContactHeading").value.trim(),
+      contactText: $("pageContactText").value.trim(),
+      email: $("pageEmail").value.trim(),
+      instagram: $("pageInstagram").value.trim(),
+      whatsapp: $("pageWhatsapp").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  $("pageForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const btn = $("savePageBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    message("pageMessage", "");
+    try {
+      const payload = collectPageSettings();
+      if (!payload.name) throw new Error("Please enter the artist name.");
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const { error } = await client.storage.from(BUCKET).upload(SETTINGS_PATH, blob, {
+        contentType: "application/json",
+        cacheControl: "60",
+        upsert: true
+      });
+      if (error) throw error;
+      message("pageMessage", "Landing page text updated.", "ok");
+    } catch (err) {
+      message("pageMessage", err.message || "Could not save the page text.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save page text";
+    }
+  });
+
+  // Artist Portrait Management
+  function checkPortrait() {
+    const img = $("adminPortraitPreview");
+    const test = new Image();
+    const url = `${publicUrl(PORTRAIT_PATH)}?v=${Date.now()}`;
+    test.onload = () => {
+      img.src = url;
+      $("portraitStatus").textContent = "Active on your portfolio About section";
+      $("removePortraitBtn").classList.remove("hidden");
+    };
+    test.onerror = () => {
+      img.removeAttribute("src");
+      $("portraitStatus").textContent = "No photo uploaded yet (optional)";
+      $("removePortraitBtn").classList.add("hidden");
+    };
+    test.src = url;
+  }
+
+  $("uploadPortraitBtn").addEventListener("click", () => $("portraitFile").click());
+  $("portraitFile").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      return message("dashboardMessage", "Please choose a PNG, JPG or WebP photo.");
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return message("dashboardMessage", "Photo must be smaller than 10 MB.");
+    }
+    $("uploadPortraitBtn").disabled = true;
+    $("uploadPortraitBtn").textContent = "Uploading…";
+    try {
+      const portraitWebp = await makeWebp(file, 1000, 0.85);
+      await uploadFile(portraitWebp, PORTRAIT_PATH, "image/webp", true);
+      checkPortrait();
+      message("dashboardMessage", "Your artist photo has been updated.", "ok");
+    } catch (err) {
+      message("dashboardMessage", "Could not upload photo: " + err.message);
+    } finally {
+      $("uploadPortraitBtn").disabled = false;
+      $("uploadPortraitBtn").textContent = "Update Photo";
+      event.target.value = "";
+    }
+  });
+
+  $("removePortraitBtn").addEventListener("click", async () => {
+    if (!confirm("Remove your artist photo from the portfolio?")) return;
+    try {
+      const { error } = await client.storage.from(BUCKET).remove([PORTRAIT_PATH]);
+      if (error) throw error;
+      checkPortrait();
+      message("dashboardMessage", "Artist photo removed.", "ok");
+    } catch (err) {
+      message("dashboardMessage", "Could not remove photo: " + err.message);
+    }
+  });
+
+  // Category Dropdown + Custom Category Support
+  function populateCategoryDropdown(selectedCat = "Acrylic") {
+    const existing = currentItems.map(x => x.category).filter(Boolean);
+    const merged = [...new Set([...DEFAULT_CATEGORIES, ...existing])];
+    const sel = $("artCategorySelect");
+    sel.innerHTML = merged.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")
+      + `<option value="__new__">+ Create new category…</option>`;
+
+    if (selectedCat && merged.includes(selectedCat)) {
+      sel.value = selectedCat;
+      $("customCategoryWrap").classList.add("hidden");
+    } else if (selectedCat) {
+      sel.value = "__new__";
+      $("customCategoryWrap").classList.remove("hidden");
+      $("artCustomCategory").value = selectedCat;
+    } else {
+      sel.value = merged[0];
+      $("customCategoryWrap").classList.add("hidden");
+    }
+  }
+
+  $("artCategorySelect").addEventListener("change", () => {
+    const isNew = $("artCategorySelect").value === "__new__";
+    $("customCategoryWrap").classList.toggle("hidden", !isNew);
+    if (isNew) $("artCustomCategory").focus();
+  });
+
+  function resolveCategory() {
+    if ($("artCategorySelect").value === "__new__") {
+      const raw = $("artCustomCategory").value.trim();
+      if (!raw) return "";
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+    return $("artCategorySelect").value;
+  }
+
   async function saveArtwork(event) {
     event.preventDefault();
     const title = $("artTitle").value.trim();
+    const category = resolveCategory();
     if (!title) return message("formMessage", "Please enter an artwork title.");
-    if (!editingItem && !selectedFile) return message("formMessage", "Please choose an artwork image.");
+    if (!category) return message("formMessage", "Please enter a category name.");
+    if (!editingItem && !selectedFile) return message("formMessage", "Please choose an artwork photo.");
     if (selectedFile && selectedFile.size > 10 * 1024 * 1024) return message("formMessage", "Image must be smaller than 10 MB.");
 
     setBusy(true, "Preparing image…");
@@ -227,56 +717,59 @@
     let uploadedPaths = [];
     try {
       let imagePath = editingItem?.image_path || null;
-      let originalPath = editingItem?.original_path || null;
       let thumbnailPath = editingItem?.thumbnail_path || null;
 
       if (selectedFile) {
         const id = crypto.randomUUID();
-        const ext = selectedFile.type === "image/png" ? "png" : selectedFile.type === "image/webp" ? "webp" : "jpg";
-        const original = `originals/${id}.${ext}`;
         const display = `display/${id}.webp`;
         const thumb = `thumbnails/${id}.webp`;
 
-        setBusy(true, "Optimising image…");
-        const displayBlob = await makeWebp(selectedFile, 1800, 0.84);
-        const thumbBlob = await makeWebp(selectedFile, 600, 0.78);
+        setBusy(true, "Optimising…");
+        const displayBlob = await makeWebp(selectedFile, 1600, 0.85);
+        const thumbBlob = await makeWebp(selectedFile, 650, 0.80);
 
-        setBusy(true, "Uploading image…");
-        await uploadFile(selectedFile, original, selectedFile.type); uploadedPaths.push(original);
+        setBusy(true, "Uploading…");
         await uploadFile(displayBlob, display, "image/webp"); uploadedPaths.push(display);
         await uploadFile(thumbBlob, thumb, "image/webp"); uploadedPaths.push(thumb);
 
         imagePath = display;
-        originalPath = original;
         thumbnailPath = thumb;
+      }
+
+      const isHero = $("artIsHero").checked;
+      const isPublished = $("artPublished").checked;
+
+      // Ensure only ONE artwork is ever marked as hero
+      if (isHero) {
+        const { error: resetHeroErr } = await client
+          .from("artworks")
+          .update({ is_hero: false })
+          .eq("is_hero", true);
+        if (resetHeroErr) throw resetHeroErr;
       }
 
       const payload = {
         title,
         description: $("artDescription").value.trim() || null,
-        category: $("artCategory").value,
+        category,
         year: $("artYear").value ? Number($("artYear").value) : null,
         image_path: imagePath,
-        original_path: originalPath,
         thumbnail_path: thumbnailPath,
-        is_published: $("artPublished").checked
+        is_published: isPublished,
+        is_hero: isHero && isPublished
       };
 
-      setBusy(true, "Saving details…");
-      let result;
-      if (editingItem) {
-        result = await client.from("artworks").update(payload).eq("id", editingItem.id);
-      } else {
-        result = await client.from("artworks").insert(payload);
-      }
+      setBusy(true, "Saving…");
+      const result = editingItem
+        ? await client.from("artworks").update(payload).eq("id", editingItem.id)
+        : await client.from("artworks").insert(payload);
+
       if (result.error) throw result.error;
 
-      // When replacing an image, remove the old files only after the database update succeeds.
       if (editingItem && selectedFile) {
         const oldPaths = [editingItem.original_path, editingItem.image_path, editingItem.thumbnail_path].filter(Boolean);
         if (oldPaths.length) {
-          const { error: removeError } = await client.storage.from(BUCKET).remove(oldPaths);
-          if (removeError) console.warn("Old image cleanup needs attention:", removeError.message);
+          await client.storage.from(BUCKET).remove(oldPaths).catch(() => {});
         }
       }
 
@@ -284,29 +777,47 @@
       message("dashboardMessage", editingItem ? "Artwork updated." : "Artwork added to your portfolio.", "ok");
       await loadArtworks();
     } catch (error) {
-      // Clean up newly uploaded files if saving the database record failed.
-      if (uploadedPaths.length) await client.storage.from(BUCKET).remove(uploadedPaths);
+      if (uploadedPaths.length) await client.storage.from(BUCKET).remove(uploadedPaths).catch(() => {});
       message("formMessage", error.message || "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  function renderAdminFilters() {
+    const cats = ["All", ...new Set(currentItems.map(x => x.category).filter(Boolean))];
+    $("adminFilters").innerHTML = cats.map(c =>
+      `<button type="button" class="pill ${c === adminFilter ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+    ).join("");
+    $("adminFilters").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        adminFilter = btn.dataset.cat;
+        renderAdminFilters();
+        renderArtworks();
+      });
+    });
+  }
+
   function renderArtworks() {
     $("totalCount").textContent = currentItems.length;
     $("publishedCount").textContent = currentItems.filter(item => item.is_published).length;
     const grid = $("artGrid");
-    if (!currentItems.length) {
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Your gallery is waiting for its first artwork.<br>Tap <strong>Add artwork</strong> to begin.</div>';
+    const list = adminFilter === "All" ? currentItems : currentItems.filter(x => x.category === adminFilter);
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No artworks yet.<br>Tap <strong>＋ Add artwork</strong> to upload your first painting.</div>';
       return;
     }
-    grid.innerHTML = currentItems.map(item => `
+    grid.innerHTML = list.map(item => `
       <article class="art">
         <img src="${escapeHtml(publicUrl(item.thumbnail_path || item.image_path))}" alt="${escapeHtml(item.title)}" loading="lazy">
         <div class="art-info">
           <div class="art-title">${escapeHtml(item.title)}</div>
           <div class="meta">${escapeHtml(item.category)}${item.year ? " · " + escapeHtml(item.year) : ""}</div>
-          <span class="status ${item.is_published ? "" : "off"}">${item.is_published ? "Published" : "Hidden"}</span>
+          <div class="badges">
+            <span class="status ${item.is_published ? "" : "off"}">${item.is_published ? "Published" : "Hidden"}</span>
+            ${item.is_hero ? '<span class="status hero-badge">★ Featured Hero</span>' : ""}
+          </div>
           <div class="art-actions">
             <button class="btn secondary" data-edit="${escapeHtml(item.id)}" type="button">Edit</button>
             <button class="btn danger" data-delete="${escapeHtml(item.id)}" type="button">Delete</button>
@@ -321,9 +832,14 @@
   async function loadArtworks() {
     $("refreshBtn").disabled = true;
     try {
-      const { data, error } = await client.from("artworks").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+      const { data, error } = await client
+        .from("artworks")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
       if (error) throw error;
       currentItems = data || [];
+      renderAdminFilters();
       renderArtworks();
     } catch (error) {
       message("dashboardMessage", "Could not load artworks: " + error.message);
@@ -340,8 +856,7 @@
       if (error) throw error;
       const paths = [item.original_path, item.image_path, item.thumbnail_path].filter(Boolean);
       if (paths.length) {
-        const { error: storageError } = await client.storage.from(BUCKET).remove(paths);
-        if (storageError) console.warn("Artwork deleted from database, but image cleanup failed:", storageError.message);
+        await client.storage.from(BUCKET).remove(paths).catch(() => {});
       }
       message("dashboardMessage", "Artwork deleted.", "ok");
       await loadArtworks();
@@ -351,6 +866,7 @@
   }
 
   function openModal(item = null) {
+    lastFocusedAdmin = document.activeElement;
     editingItem = item;
     selectedFile = null;
     $("artForm").reset();
@@ -359,9 +875,13 @@
     $("formHeading").textContent = item ? "Edit artwork" : "Add artwork";
     $("saveBtn").textContent = "Save artwork";
     $("artPublished").checked = item ? item.is_published : true;
+    $("artIsHero").checked = item ? Boolean(item.is_hero) : false;
+    $("artYear").value = new Date().getFullYear();
+
+    populateCategoryDropdown(item ? item.category : "Acrylic");
+
     if (item) {
       $("artTitle").value = item.title || "";
-      $("artCategory").value = item.category || "Other";
       $("artYear").value = item.year || "";
       $("artDescription").value = item.description || "";
       $("imagePreview").src = publicUrl(item.image_path);
@@ -369,12 +889,18 @@
     }
     message("formMessage", "");
     $("modalBackdrop").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => $("artTitle").focus(), 40);
   }
+
   function closeModal() {
     $("modalBackdrop").classList.add("hidden");
+    document.body.style.overflow = "";
     $("artFile").value = "";
     selectedFile = null;
     editingItem = null;
+    if (lastFocusedAdmin && lastFocusedAdmin.focus) lastFocusedAdmin.focus();
+    lastFocusedAdmin = null;
   }
 
   $("artFile").addEventListener("change", event => {
@@ -398,13 +924,24 @@
   $("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
     $("loginBtn").disabled = true;
+    $("loginBtn").textContent = "Signing in…";
     message("loginMessage", "");
-    const { error } = await client.auth.signInWithPassword({
-      email: $("email").value.trim(), password: $("password").value
-    });
-    $("loginBtn").disabled = false;
-    if (error) return message("loginMessage", error.message);
-    await showDashboard();
+    try {
+      const { error } = await client.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      if (error) {
+        message("loginMessage", error.message);
+        return;
+      }
+      await showDashboard();
+    } catch (err) {
+      message("loginMessage", err.message || "Could not sign in. Please try again.");
+    } finally {
+      $("loginBtn").disabled = false;
+      $("loginBtn").textContent = "Sign in";
+    }
   });
 
   $("logoutBtn").addEventListener("click", async () => {
@@ -418,16 +955,41 @@
   $("cancelBtn").addEventListener("click", closeModal);
   $("modalBackdrop").addEventListener("click", event => { if (event.target === $("modalBackdrop")) closeModal(); });
 
+  document.addEventListener("keydown", event => {
+    if ($("modalBackdrop").classList.contains("hidden")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusables = [...$("modalBackdrop").querySelectorAll("button, input, select, textarea, a[href]")]
+      .filter(el => !el.disabled && el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
   function showLogin() {
+    dashboardReady = false;
     $("loginView").classList.remove("hidden");
     $("dashboardView").classList.add("hidden");
     $("logoutBtn").classList.add("hidden");
   }
   async function showDashboard() {
+    if (dashboardReady) return;
+    dashboardReady = true;
     $("loginView").classList.add("hidden");
     $("dashboardView").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
-    await loadArtworks();
+    checkPortrait();
+    await Promise.all([loadArtworks(), loadPageSettings()]);
   }
 
   client.auth.onAuthStateChange((_event, session) => {
