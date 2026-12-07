@@ -327,6 +327,14 @@
             <div class="field"><label for="pageWorksHeading">Heading</label><input id="pageWorksHeading" maxlength="80"></div>
           </div>
           <div class="field"><label for="pageWorksNote">Note</label><input id="pageWorksNote" maxlength="160"></div>
+          <div class="field">
+            <label for="pageGalleryStyle">Gallery look</label>
+            <select id="pageGalleryStyle">
+              <option value="fit">Framed — frame fits each artwork</option>
+              <option value="plain">Borderless — artwork sits on the page</option>
+            </select>
+            <p class="notice" style="margin:0">Save page text to apply. Preview the borderless look by opening the public site with <code>?gallery=plain</code> added to the address.</p>
+          </div>
 
           <h3 class="form-subhead">About</h3>
           <div class="row">
@@ -417,8 +425,20 @@
         </div>
 
         <div class="field">
-          <label for="artDescription">Size &amp; Notes (optional)</label>
-          <textarea id="artDescription" maxlength="320" placeholder="e.g. 16 × 20 in · Acrylic on canvas"></textarea>
+          <label for="artDimensions">Dimensions (L × B)</label>
+          <input id="artDimensions" maxlength="40" placeholder="e.g. 54 × 36 in">
+          <p class="notice" style="margin:0">Shown as a tag under the title. It fills in from the photo shape — change it to the real size.</p>
+        </div>
+
+        <div class="field">
+          <label for="artTags">Extra tags (optional)</label>
+          <input id="artTags" maxlength="120" placeholder="e.g. portrait, commissioned, gift">
+          <p class="notice" style="margin:0">Comma-separated. Category, year, and dimensions already show as tags.</p>
+        </div>
+
+        <div class="field">
+          <label for="artNotes">Notes (optional)</label>
+          <textarea id="artNotes" maxlength="320" placeholder="Materials, story, availability…"></textarea>
         </div>
 
         <div class="check-group">
@@ -461,6 +481,7 @@
     worksEyebrow: "Portfolio",
     worksHeading: "Selected work",
     worksNote: "Filter by medium, or click a piece to see it full size.",
+    galleryStyle: "fit",
     aboutEyebrow: "About",
     aboutHeading: "A bit about me",
     about: `I'm Chetna, 19. I paint mostly in acrylic and oil, and I draw in pencil too.
@@ -486,6 +507,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
   let adminFilter = "All";
   let editingItem = null;
   let selectedFile = null;
+  let dimsAuto = false;
   let dashboardReady = false;
   let lastFocusedAdmin = null;
 
@@ -494,6 +516,65 @@ I take commissions for portraits, custom paintings, and other projects. If you h
   }
   function escapeHtml(value = "") {
     return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function normalizeDimensions(value = "") {
+    const text = String(value || "").trim().replace(/\s+/g, " ");
+    if (!text) return "";
+    const match = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:x|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(in(?:ches)?|cm|mm|ft)?$/i);
+    if (!match) return text;
+    const unit = match[3] ? (/^in/i.test(match[3]) ? "in" : match[3].toLowerCase()) : "";
+    return `${match[1].replace(",", ".")} × ${match[2].replace(",", ".")}${unit ? " " + unit : ""}`;
+  }
+
+  function parseTagList(value = "") {
+    return [...new Set(String(value || "").split(",").map(s => s.trim()).filter(Boolean))];
+  }
+
+  // Metadata lives at the start of the existing description field so this works
+  // without a database change: "Size: 54 × 36 in\nTags: portrait, gift\n\nNotes..."
+  function splitDescription(description) {
+    const raw = String(description || "").trim();
+    if (!raw) return { dimensions: "", tags: [], notes: "" };
+    let rest = raw;
+    let dimensions = "";
+    let tags = [];
+    while (true) {
+      const m = rest.match(/^(size|tags):\s*([^\n]+)\s*(?:\n+|$)/i);
+      if (!m) break;
+      if (m[1].toLowerCase() === "size") dimensions = normalizeDimensions(m[2]);
+      if (m[1].toLowerCase() === "tags") tags = parseTagList(m[2]);
+      rest = rest.slice(m[0].length);
+    }
+    if (!dimensions) {
+      const legacy = rest.match(/^[\s•·\-–—]*(\d+(?:[.,]\d+)?\s*(?:x|×|\*)\s*\d+(?:[.,]\d+)?\s*(?:in(?:ches)?|cm|mm|ft)?)[^\n]*\n*/i);
+      if (legacy) {
+        dimensions = normalizeDimensions(legacy[1]);
+        rest = rest.slice(legacy[0].length);
+      }
+    }
+    return { dimensions, tags, notes: rest.replace(/^[\s•·\-–—]+/, "").trim() };
+  }
+
+  function suggestDimensions(width, height) {
+    if (!width || !height) return "";
+    const longSide = 24;
+    const shortSide = Math.max(4, Math.round(longSide * Math.min(width, height) / Math.max(width, height) / 2) * 2);
+    return `${longSide} × ${shortSide} in`;
+  }
+
+  async function maybeAutofillDimensions(file) {
+    const field = $("artDimensions");
+    if (editingItem || (field.value.trim() && !dimsAuto)) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      if (field.value.trim() && !dimsAuto) return;
+      field.value = suggestDimensions(bitmap.width, bitmap.height);
+      bitmap.close?.();
+      dimsAuto = true;
+    } catch (e) {
+      // If the browser cannot read the photo, the field just stays empty.
+    }
   }
   function publicUrl(path) {
     return client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
@@ -549,6 +630,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     $("pageWorksEyebrow").value = p.worksEyebrow || "";
     $("pageWorksHeading").value = p.worksHeading || "";
     $("pageWorksNote").value = p.worksNote || "";
+    $("pageGalleryStyle").value = p.galleryStyle === "plain" ? "plain" : "fit";
     $("pageAboutEyebrow").value = p.aboutEyebrow || "";
     $("pageAboutHeading").value = p.aboutHeading || "";
     $("pageAbout").value = p.about || "";
@@ -572,6 +654,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
       worksEyebrow: $("pageWorksEyebrow").value.trim(),
       worksHeading: $("pageWorksHeading").value.trim(),
       worksNote: $("pageWorksNote").value.trim(),
+      galleryStyle: $("pageGalleryStyle").value === "plain" ? "plain" : "fit",
       aboutEyebrow: $("pageAboutEyebrow").value.trim(),
       aboutHeading: $("pageAboutHeading").value.trim(),
       about: $("pageAbout").value.trim(),
@@ -748,9 +831,18 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         if (resetHeroErr) throw resetHeroErr;
       }
 
+      const dimensions = normalizeDimensions($("artDimensions").value);
+      const tags = parseTagList($("artTags").value);
+      const notes = $("artNotes").value.trim();
+      const description = [
+        dimensions ? `Size: ${dimensions}` : "",
+        tags.length ? `Tags: ${tags.join(", ")}` : "",
+        notes
+      ].filter(Boolean).join("\n\n") || null;
+
       const payload = {
         title,
-        description: $("artDescription").value.trim() || null,
+        description,
         category,
         year: $("artYear").value ? Number($("artYear").value) : null,
         image_path: imagePath,
@@ -808,12 +900,15 @@ I take commissions for portraits, custom paintings, and other projects. If you h
       grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No artworks yet.<br>Tap <strong>＋ Add artwork</strong> to upload your first painting.</div>';
       return;
     }
-    grid.innerHTML = list.map(item => `
+    grid.innerHTML = list.map(item => {
+      const meta = splitDescription(item.description);
+      const parts = [item.category, item.year, meta.dimensions, ...meta.tags].filter(Boolean);
+      return `
       <article class="art">
         <img src="${escapeHtml(publicUrl(item.thumbnail_path || item.image_path))}" alt="${escapeHtml(item.title)}" loading="lazy">
         <div class="art-info">
           <div class="art-title">${escapeHtml(item.title)}</div>
-          <div class="meta">${escapeHtml(item.category)}${item.year ? " · " + escapeHtml(item.year) : ""}</div>
+          <div class="meta">${parts.map(escapeHtml).join(" · ")}</div>
           <div class="badges">
             <span class="status ${item.is_published ? "" : "off"}">${item.is_published ? "Published" : "Hidden"}</span>
             ${item.is_hero ? '<span class="status hero-badge">★ Featured Hero</span>' : ""}
@@ -823,7 +918,8 @@ I take commissions for portraits, custom paintings, and other projects. If you h
             <button class="btn danger" data-delete="${escapeHtml(item.id)}" type="button">Delete</button>
           </div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
 
     grid.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => openModal(currentItems.find(x => x.id === button.dataset.edit))));
     grid.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteArtwork(button.dataset.delete)));
@@ -869,6 +965,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     lastFocusedAdmin = document.activeElement;
     editingItem = item;
     selectedFile = null;
+    dimsAuto = false;
     $("artForm").reset();
     $("imagePreview").classList.add("hidden");
     $("imagePreview").removeAttribute("src");
@@ -881,9 +978,12 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     populateCategoryDropdown(item ? item.category : "Acrylic");
 
     if (item) {
+      const parsed = splitDescription(item.description);
       $("artTitle").value = item.title || "";
       $("artYear").value = item.year || "";
-      $("artDescription").value = item.description || "";
+      $("artDimensions").value = parsed.dimensions;
+      $("artTags").value = parsed.tags.join(", ");
+      $("artNotes").value = parsed.notes;
       $("imagePreview").src = publicUrl(item.image_path);
       $("imagePreview").classList.remove("hidden");
     }
@@ -898,10 +998,13 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     document.body.style.overflow = "";
     $("artFile").value = "";
     selectedFile = null;
+    dimsAuto = false;
     editingItem = null;
     if (lastFocusedAdmin && lastFocusedAdmin.focus) lastFocusedAdmin.focus();
     lastFocusedAdmin = null;
   }
+
+  $("artDimensions").addEventListener("input", () => { dimsAuto = false; });
 
   $("artFile").addEventListener("change", event => {
     selectedFile = event.target.files?.[0] || null;
@@ -918,6 +1021,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     }
     $("imagePreview").src = URL.createObjectURL(selectedFile);
     $("imagePreview").classList.remove("hidden");
+    maybeAutofillDimensions(selectedFile);
     message("formMessage", "");
   });
 

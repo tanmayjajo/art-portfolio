@@ -19,11 +19,18 @@ Opening `index.html` directly from disk also works in most browsers.
 Sign in through `admin.html` to:
 
 - upload, edit, publish, and delete artworks
+- add artwork details as consistent tags: category, year, dimensions, and any extra tags (a suggested size is filled from the photo shape)
+- choose the gallery look: a frame that hugs each artwork, or a borderless layout
 - choose the featured artwork
 - update the artist portrait
 - edit the landing-page text, about section, and contact details
 
 Landing-page text is saved to the site's Supabase storage and is read by the public page on load.
+The same file also stores the gallery-look preference. Append `?gallery=plain` to the public
+site URL to preview the borderless layout without changing the saved setting.
+
+Artwork images display a diagonal Instagram watermark based on the Instagram URL in the
+landing-page settings. The watermark is an overlay, so the uploaded files stay clean.
 
 ## Deployment
 

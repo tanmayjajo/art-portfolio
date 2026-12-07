@@ -197,9 +197,16 @@
       outline: 2px solid var(--olive);
       outline-offset: 4px;
     }
+    .hero-media {
+      position: relative;
+      overflow: hidden;
+      background: var(--card-bg);
+      container-type: inline-size;
+    }
     .hero-image {
       width: 100%;
-      height: 500px;
+      height: auto;
+      max-height: 560px;
       object-fit: contain;
       display: block;
       background: var(--card-bg);
@@ -207,7 +214,7 @@
     .hero-caption {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
       padding-top: 12px;
       font-size: 12px;
@@ -218,6 +225,10 @@
       font-size: 17px;
       font-weight: 600;
       color: var(--ink);
+      flex-shrink: 0;
+    }
+    .hero-caption .tag-list {
+      justify-content: flex-end;
     }
 
     /* Works & Filter Tabs */
@@ -276,8 +287,25 @@
     .gallery {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 42px 24px;
+      gap: 30px 22px;
+      align-items: start;
       transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .gallery.is-masonry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      align-items: flex-start;
+      --row-size: 240px;
+    }
+    .gallery.is-masonry .work-card {
+      --ar: 0.8;
+      flex: var(--ar) 1 calc(var(--ar) * var(--row-size));
+      min-width: 0;
+    }
+    .gallery.is-masonry .work-card:only-child {
+      flex: 0 1 auto;
+      width: min(100%, 560px);
     }
     .gallery.is-filtering {
       opacity: 0;
@@ -295,18 +323,37 @@
       opacity: 1;
       transform: translateY(0);
     }
-    @media (min-width: 821px) {
-      .work-card:nth-child(3n + 2) { margin-top: 44px; }
-      .work-card:nth-child(3n + 3) { margin-top: 18px; }
-    }
     .work-image-wrap {
       overflow: hidden;
       background: var(--card-bg);
-      aspect-ratio: 4 / 5;
       border: 1px solid rgba(226, 220, 209, 0.7);
       padding: 10px;
       position: relative;
     }
+    .work-media {
+      position: relative;
+      overflow: hidden;
+      background: var(--card-bg);
+      container-type: inline-size;
+    }
+    .gallery.style-plain .work-image-wrap {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .gallery.style-plain .work-media { background: transparent; }
+    .work-image-wrap.image-missing { aspect-ratio: 4 / 5; }
+    .watermark {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      background-repeat: repeat;
+      background-size: 220px 126px;
+    }
+    .watermark.empty { display: none; }
     .img-fallback {
       position: absolute;
       inset: 0;
@@ -319,7 +366,7 @@
     }
     .work-image {
       width: 100%;
-      height: 100%;
+      height: auto;
       object-fit: contain;
       display: block;
       transition: transform 0.7s var(--ease-editorial);
@@ -331,8 +378,38 @@
       overflow-wrap: anywhere;
     }
     .work-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
       font-size: 12.5px;
       color: var(--muted);
+    }
+    .tag-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-pill, .dim-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border: 1px solid rgba(78, 88, 67, 0.22);
+      border-radius: 999px;
+      background: rgba(78, 88, 67, 0.07);
+      color: var(--olive);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      white-space: nowrap;
+      text-transform: none;
+    }
+    .tag-pill.muted {
+      color: var(--muted);
+      border-color: rgba(31, 31, 31, 0.14);
+      background: rgba(31, 31, 31, 0.03);
     }
 
     .empty, .loading {
@@ -530,12 +607,40 @@
     .lightbox.open .lightbox-inner {
       transform: translateY(0) scale(1);
     }
-    .lightbox img {
+    .lightbox-media {
+      position: relative;
+      justify-self: center;
+      width: max-content;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .lightbox-media img {
+      display: block;
       max-width: 100%;
       max-height: 82vh;
+      width: auto;
+      height: auto;
       object-fit: contain;
-      justify-self: center;
       transition: opacity 0.2s ease;
+    }
+    .lightbox .watermark {
+      background-size: 240px 136px;
+    }
+    .lightbox .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lightbox .tag-pill {
+      color: #f7f3eb;
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .lightbox .tag-pill.muted {
+      color: rgba(247, 243, 235, 0.82);
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
     }
     .lightbox h3 {
       font-size: 34px;
@@ -625,14 +730,15 @@
       .shell, .nav { padding: 0 20px; }
       .hero { grid-template-columns: 1fr; gap: 32px; padding: 52px 0 56px; }
       .hero-frame { order: -1; padding: 10px; }
-      .hero-image { height: 390px; }
-      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+      .hero-image { max-height: 420px; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+      .gallery.is-masonry { gap: 14px; --row-size: 150px; }
       .about { grid-template-columns: 1fr; gap: 28px; padding: 64px 0; }
       .portrait-wrap { max-width: 340px; }
       .works { padding-bottom: 72px; }
       .lightbox { padding: 16px; }
-      .lightbox-inner { grid-template-columns: 1fr; gap: 14px; overflow: auto; padding-top: 44px; }
-      .lightbox img { max-height: 58vh; }
+      .lightbox-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; overflow: auto; padding-top: 44px; }
+      .lightbox-media img { max-height: 58vh; }
       .lightbox h3 { font-size: 26px; }
     }
 
@@ -642,10 +748,11 @@
       .logo { font-size: 21px; }
       .navlinks { gap: 14px; font-size: 11.5px; }
       .hero { padding-top: 32px; }
-      .hero-image { height: 320px; }
+      .hero-image { max-height: 360px; }
       h1 { font-size: 46px; }
       .hero-copy { font-size: 15.5px; line-height: 1.7; }
-      .gallery { gap: 24px 12px; }
+      .gallery { gap: 20px 10px; }
+      .gallery.is-masonry { gap: 10px; --row-size: 95px; }
       .work-title { font-size: 19px; }
       .filter { font-size: 13px; padding: 10px 14px; }
       .section-top { display: block; }
@@ -681,10 +788,13 @@
           </div>
         </div>
         <div class="hero-frame hidden" id="heroFrame" role="button" tabindex="0" aria-label="View featured artwork">
-          <img id="heroImage" class="hero-image" src="" alt="Featured artwork by Chetna Jajotar">
+          <div class="hero-media">
+            <img id="heroImage" class="hero-image" src="" alt="Featured artwork by Chetna Jajotar">
+            <span class="watermark" aria-hidden="true"></span>
+          </div>
           <div class="hero-caption">
             <strong id="heroCaptionTitle"></strong>
-            <span id="heroCaptionMeta"></span>
+            <span id="heroCaptionMeta" class="tag-list"></span>
           </div>
         </div>
       </section>
@@ -745,9 +855,12 @@ I take commissions for portraits, custom paintings, and other projects. If you h
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Artwork details">
     <button class="close" id="closeLightbox" aria-label="Close artwork">×</button>
     <div class="lightbox-inner">
-      <img id="lightboxImage" src="" alt="">
+      <div class="lightbox-media">
+        <img id="lightboxImage" src="" alt="">
+        <span class="watermark" aria-hidden="true"></span>
+      </div>
       <div>
-        <div class="meta" id="lightboxMeta"></div>
+        <div class="meta tag-list" id="lightboxMeta"></div>
         <h3 id="lightboxTitle"></h3>
         <p id="lightboxDescription"></p>
         <div class="lightbox-nav">
@@ -775,6 +888,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
       worksEyebrow: "Portfolio",
       worksHeading: "Selected work",
       worksNote: "Filter by medium, or click a piece to see it full size.",
+      galleryStyle: "fit",
       aboutEyebrow: "About",
       aboutHeading: "A bit about me",
       about: `I'm Chetna, 19. I paint mostly in acrylic and oil, and I draw in pencil too.
@@ -795,6 +909,92 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     const SETTINGS_PATH = "profile/site-settings.json";
     const $ = id => document.getElementById(id);
     const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+    function normalizeDimensions(value = "") {
+      const text = String(value || "").trim().replace(/\s+/g, " ");
+      if (!text) return "";
+      const match = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:x|×|\*)\s*(\d+(?:[.,]\d+)?)\s*(in(?:ches)?|cm|mm|ft)?$/i);
+      if (!match) return text;
+      const unit = match[3] ? (/^in/i.test(match[3]) ? "in" : match[3].toLowerCase()) : "";
+      return `${match[1].replace(",", ".")} × ${match[2].replace(",", ".")}${unit ? " " + unit : ""}`;
+    }
+
+    function parseTagList(value = "") {
+      return [...new Set(String(value || "").split(",").map(s => s.trim()).filter(Boolean))];
+    }
+
+    // Metadata lives at the start of the existing description field so this works
+    // without a database change: "Size: 54 × 36 in\nTags: custom, gift\n\nNotes..."
+    function splitDescription(description) {
+      const raw = String(description || "").trim();
+      if (!raw) return { dimensions: "", tags: [], notes: "" };
+      let rest = raw;
+      let dimensions = "";
+      let tags = [];
+      while (true) {
+        const m = rest.match(/^(size|tags):\s*([^\n]+)\s*(?:\n+|$)/i);
+        if (!m) break;
+        if (m[1].toLowerCase() === "size") dimensions = normalizeDimensions(m[2]);
+        if (m[1].toLowerCase() === "tags") tags = parseTagList(m[2]);
+        rest = rest.slice(m[0].length);
+      }
+      if (!dimensions) {
+        const legacy = rest.match(/^[\s•·\-–—]*(\d+(?:[.,]\d+)?\s*(?:x|×|\*)\s*\d+(?:[.,]\d+)?\s*(?:in(?:ches)?|cm|mm|ft)?)[^\n]*\n*/i);
+        if (legacy) {
+          dimensions = normalizeDimensions(legacy[1]);
+          rest = rest.slice(legacy[0].length);
+        }
+      }
+      return {
+        dimensions,
+        tags,
+        notes: rest.replace(/^[\s•·\-–—]+/, "").trim()
+      };
+    }
+
+    function instagramHandle(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      const match = raw.match(/instagram\.com\/([^/?#]+)/i);
+      const handle = match ? match[1] : raw.replace(/^@/, "").split(/[/?#]/)[0];
+      if (!handle) return "";
+      try { return "@" + decodeURIComponent(handle); } catch (e) { return "@" + handle; }
+    }
+
+    function watermarkBg(handle) {
+      if (!handle) return "";
+      const safe = String(handle)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='126'>
+  <style>text{font:600 12px Arial,Helvetica,sans-serif;letter-spacing:1.5px;}</style>
+  <g transform='rotate(-28 110 63)'>
+    <text x='6' y='44' fill='rgba(255,255,255,0.24)' stroke='rgba(0,0,0,0.14)' stroke-width='0.8' paint-order='stroke fill'>${safe}</text>
+    <text x='6' y='106' fill='rgba(255,255,255,0.24)' stroke='rgba(0,0,0,0.14)' stroke-width='0.8' paint-order='stroke fill'>${safe}</text>
+  </g>
+</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+
+    let watermarkHandle = instagramHandle(PROFILE.instagram);
+    function refreshWatermarks() {
+      watermarkHandle = instagramHandle(PROFILE.instagram);
+      const bg = watermarkBg(watermarkHandle);
+      document.querySelectorAll(".watermark").forEach(el => {
+        el.style.backgroundImage = bg;
+        el.classList.toggle("empty", !watermarkHandle);
+      });
+    }
+
+    function applyGalleryStyle() {
+      const param = new URLSearchParams(location.search).get("gallery");
+      const style = (param === "plain" || param === "fit") ? param : (PROFILE.galleryStyle === "plain" ? "plain" : "fit");
+      $("gallery").classList.toggle("style-plain", style === "plain");
+    }
+
     $("yearNow").textContent = new Date().getFullYear();
 
     function showProfile() {
@@ -841,6 +1041,8 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         if (n) links.push(`<a class="contact-btn" href="https://wa.me/${n}?text=${encodeURIComponent("Hi Chetna! I saw your portfolio and wanted to ask about a painting.")}" target="_blank" rel="noopener">WhatsApp</a>`);
       }
       $("contactLinks").innerHTML = links.length ? links.join("") : '<span class="section-note">Contact details will be added soon.</span>';
+      refreshWatermarks();
+      applyGalleryStyle();
     }
     showProfile();
 
@@ -932,23 +1134,40 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     }
 
     function renderGallery() {
+      const gallery = $("gallery");
       visibleRows = activeCategory === "All"
         ? artworks
         : artworks.filter(x => x.category === activeCategory);
 
       if (!visibleRows.length) {
-        $("gallery").innerHTML = '<div class="empty">No work here yet. Check back soon.</div>';
+        gallery.classList.remove("is-masonry");
+        gallery.innerHTML = '<div class="empty">No work here yet. Check back soon.</div>';
         return;
       }
 
-      $("gallery").innerHTML = visibleRows.map((x, idx) => `
+      gallery.classList.add("is-masonry");
+      gallery.innerHTML = visibleRows.map((x, idx) => {
+        const meta = splitDescription(x.description);
+        const tags = [
+          ...(x.category ? [{ text: x.category, kind: "cat" }] : []),
+          ...(x.year ? [{ text: String(x.year), kind: "year" }] : []),
+          ...(meta.dimensions ? [{ text: meta.dimensions, kind: "dim" }] : []),
+          ...meta.tags.map(t => ({ text: t, kind: "custom" }))
+        ];
+        return `
         <article class="work-card" tabindex="0" role="button" data-index="${idx}" aria-label="View ${esc(x.title)}" style="transition-delay: ${Math.min(idx % 3, 2) * 75}ms">
           <div class="work-image-wrap">
-            <img class="work-image" src="${esc(publicUrl(x.thumbnail_path || x.image_path))}" alt="${esc(x.title)}" loading="lazy" decoding="async">
+            <div class="work-media">
+              <img class="work-image" src="${esc(publicUrl(x.thumbnail_path || x.image_path))}" alt="${esc(x.title)}" decoding="async">
+              <span class="watermark${watermarkHandle ? "" : " empty"}" aria-hidden="true"></span>
+            </div>
           </div>
           <div class="work-title">${esc(x.title)}</div>
-          <div class="work-meta">${esc(x.category)}${x.year ? " · " + esc(x.year) : ""}</div>
-        </article>`).join("");
+          <div class="work-meta tag-list">
+            ${tags.map(t => `<span class="tag-pill">${esc(t.text)}</span>`).join("")}
+          </div>
+        </article>`;
+      }).join("");
 
       $("gallery").querySelectorAll(".work-card").forEach(card => {
         revealObserver.observe(card);
@@ -962,10 +1181,22 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         });
       });
 
+      refreshWatermarks();
+
       $("gallery").querySelectorAll(".work-image").forEach(img => {
+        const setRatio = () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          const card = img.closest(".work-card");
+          if (card) card.style.setProperty("--ar", (img.naturalWidth / img.naturalHeight).toFixed(4));
+        };
+        img.addEventListener("load", setRatio, { once: true });
+        if (img.complete) setRatio();
         img.addEventListener("error", () => {
           img.style.visibility = "hidden";
           const wrap = img.closest(".work-image-wrap");
+          const watermark = wrap?.querySelector(".watermark");
+          if (watermark) watermark.classList.add("empty");
+          if (wrap) wrap.classList.add("image-missing");
           if (wrap && !wrap.querySelector(".img-fallback")) {
             const note = document.createElement("span");
             note.className = "img-fallback";
@@ -990,10 +1221,17 @@ I take commissions for portraits, custom paintings, and other projects. If you h
       img.alt = x.title;
 
       $("lightboxTitle").textContent = x.title;
-      $("lightboxMeta").textContent = `${x.category || ""}${x.year ? " · " + x.year : ""}`;
+      const meta = splitDescription(x.description);
+      const tags = [
+        ...(x.category ? [{ text: x.category, kind: "cat" }] : []),
+        ...(x.year ? [{ text: String(x.year), kind: "year" }] : []),
+        ...(meta.dimensions ? [{ text: meta.dimensions, kind: "dim" }] : []),
+        ...meta.tags.map(t => ({ text: t, kind: "custom" }))
+      ];
+      $("lightboxMeta").innerHTML = tags.map(t => `<span class="tag-pill">${esc(t.text)}</span>`).join("");
       const desc = $("lightboxDescription");
-      desc.textContent = x.description || "";
-      desc.style.display = x.description ? "" : "none";
+      desc.textContent = meta.notes || "";
+      desc.style.display = meta.notes ? "" : "none";
 
       const hasMultiple = visibleRows.length > 1;
       $("prevArtBtn").style.display = hasMultiple ? "inline-block" : "none";
@@ -1093,8 +1331,15 @@ I take commissions for portraits, custom paintings, and other projects. If you h
           };
           heroImg.src = publicUrl(heroPiece.image_path);
           heroImg.alt = heroPiece.title;
+          const heroMeta = splitDescription(heroPiece.description);
+          const heroTags = [
+            ...(heroPiece.category ? [{ text: heroPiece.category, kind: "cat" }] : []),
+            ...(heroPiece.year ? [{ text: String(heroPiece.year), kind: "year" }] : []),
+            ...(heroMeta.dimensions ? [{ text: heroMeta.dimensions, kind: "dim" }] : []),
+            ...heroMeta.tags.map(t => ({ text: t, kind: "custom" }))
+          ];
           $("heroCaptionTitle").textContent = heroPiece.title;
-          $("heroCaptionMeta").textContent = `${heroPiece.category || ""}${heroPiece.year ? " · " + heroPiece.year : ""}`;
+          $("heroCaptionMeta").innerHTML = heroTags.map(t => `<span class="tag-pill">${esc(t.text)}</span>`).join("");
           $("heroFrame").classList.remove("hidden");
           $("home").classList.remove("no-featured");
         } else {
@@ -1105,8 +1350,10 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         renderFilters();
         renderGallery();
       } catch (e) {
-        $("gallery").innerHTML = '<div class="error">The gallery didn\'t load. <button type="button" class="retry-btn">Try again</button></div>';
-        const retry = $("gallery").querySelector(".retry-btn");
+        const gallery = $("gallery");
+        gallery.classList.remove("is-masonry");
+        gallery.innerHTML = '<div class="error">The gallery didn\'t load. <button type="button" class="retry-btn">Try again</button></div>';
+        const retry = gallery.querySelector(".retry-btn");
         if (retry) retry.addEventListener("click", load);
         console.error(e);
       } finally {
