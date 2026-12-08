@@ -208,7 +208,6 @@
       color: #425039;
     }
     .status.off { background: #f1ece4; color: #776b5a; }
-    .status.hero-badge { background: #f4ecd8; color: var(--gold); }
     .art-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 14px; }
     .art-actions button { min-height: 38px; padding: 8px 13px; font-size: 12.5px; flex: 1; }
 
@@ -286,14 +285,29 @@
     <section id="dashboardView" class="hidden">
       <div class="eyebrow">Portfolio Manager</div>
       <h1>Hi Chetna.</h1>
-      <p class="sub">Upload your artwork, pick your featured hero piece, or update your artist photo.</p>
+      <p class="sub">Upload your artwork, set the landing/About photos, and update your page text.</p>
 
-      <!-- Artist Portrait Manager -->
+      <!-- Portraits -->
       <div class="portrait-card">
         <div class="portrait-left">
-          <img id="adminPortraitPreview" class="portrait-thumb" src="" alt="Your portrait">
+          <img id="landingPortraitPreview" class="portrait-thumb" src="" alt="Landing page portrait">
           <div>
-            <div class="portrait-title">Your Artist Photo</div>
+            <div class="portrait-title">Landing Background Photo</div>
+            <div class="portrait-sub" id="landingPortraitStatus">Shown as a soft background behind the top of your portfolio</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <input id="landingPortraitFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
+          <button id="uploadLandingPortraitBtn" class="btn secondary" type="button" style="min-height:38px;padding:8px 15px;font-size:12.5px;">Update Photo</button>
+          <button id="removeLandingPortraitBtn" class="btn danger hidden" type="button" style="min-height:38px;padding:8px 13px;font-size:12.5px;">Remove</button>
+        </div>
+      </div>
+
+      <div class="portrait-card">
+        <div class="portrait-left">
+          <img id="adminPortraitPreview" class="portrait-thumb" src="" alt="About section portrait">
+          <div>
+            <div class="portrait-title">About Section Photo</div>
             <div class="portrait-sub" id="portraitStatus">Shown in the About section on your portfolio</div>
           </div>
         </div>
@@ -446,10 +460,6 @@
             <input id="artPublished" type="checkbox" checked>
             <span><strong>Show on public portfolio</strong><small>Uncheck to keep this piece saved as a private draft.</small></span>
           </label>
-          <label class="check">
-            <input id="artIsHero" type="checkbox">
-            <span><strong>Set as Featured Hero Artwork</strong><small>Displays this painting at the very top of your landing page (replaces any previous hero piece).</small></span>
-          </label>
         </div>
 
         <div id="formMessage" aria-live="polite"></div>
@@ -468,6 +478,7 @@
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_M7BjfCuivoIaAMX8rgYdSA_42db_-9-";
   const BUCKET = "artworks";
   const PORTRAIT_PATH = "profile/artist-portrait.webp";
+  const LANDING_PORTRAIT_PATH = "profile/landing-portrait.webp";
   const SETTINGS_PATH = "profile/site-settings.json";
   const DEFAULT_CATEGORIES = ["Acrylic", "Oil", "Pencil"];
 
@@ -694,20 +705,37 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     }
   });
 
-  // Artist Portrait Management
+  // Portrait management
   function checkPortrait() {
     const img = $("adminPortraitPreview");
     const test = new Image();
     const url = `${publicUrl(PORTRAIT_PATH)}?v=${Date.now()}`;
     test.onload = () => {
       img.src = url;
-      $("portraitStatus").textContent = "Active on your portfolio About section";
+      $("portraitStatus").textContent = "Photo is live in the About section";
       $("removePortraitBtn").classList.remove("hidden");
     };
     test.onerror = () => {
       img.removeAttribute("src");
-      $("portraitStatus").textContent = "No photo uploaded yet (optional)";
+      $("portraitStatus").textContent = "No photo yet — add one for the About section";
       $("removePortraitBtn").classList.add("hidden");
+    };
+    test.src = url;
+  }
+
+  function checkLandingPortrait() {
+    const img = $("landingPortraitPreview");
+    const test = new Image();
+    const url = `${publicUrl(LANDING_PORTRAIT_PATH)}?v=${Date.now()}`;
+    test.onload = () => {
+      img.src = url;
+      $("landingPortraitStatus").textContent = "Photo is live behind the top of your portfolio";
+      $("removeLandingPortraitBtn").classList.remove("hidden");
+    };
+    test.onerror = () => {
+      img.removeAttribute("src");
+      $("landingPortraitStatus").textContent = "No photo yet — if empty, the About photo is used";
+      $("removeLandingPortraitBtn").classList.add("hidden");
     };
     test.src = url;
   }
@@ -739,12 +767,50 @@ I take commissions for portraits, custom paintings, and other projects. If you h
   });
 
   $("removePortraitBtn").addEventListener("click", async () => {
-    if (!confirm("Remove your artist photo from the portfolio?")) return;
+    if (!confirm("Remove the About section photo?")) return;
     try {
       const { error } = await client.storage.from(BUCKET).remove([PORTRAIT_PATH]);
       if (error) throw error;
       checkPortrait();
-      message("dashboardMessage", "Artist photo removed.", "ok");
+      message("dashboardMessage", "About photo removed.", "ok");
+    } catch (err) {
+      message("dashboardMessage", "Could not remove photo: " + err.message);
+    }
+  });
+
+  $("uploadLandingPortraitBtn").addEventListener("click", () => $("landingPortraitFile").click());
+  $("landingPortraitFile").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      return message("dashboardMessage", "Please choose a PNG, JPG or WebP photo.");
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return message("dashboardMessage", "Photo must be smaller than 10 MB.");
+    }
+    $("uploadLandingPortraitBtn").disabled = true;
+    $("uploadLandingPortraitBtn").textContent = "Uploading…";
+    try {
+      const portraitWebp = await makeWebp(file, 1600, 0.84);
+      await uploadFile(portraitWebp, LANDING_PORTRAIT_PATH, "image/webp", true);
+      checkLandingPortrait();
+      message("dashboardMessage", "Landing background photo updated.", "ok");
+    } catch (err) {
+      message("dashboardMessage", "Could not upload photo: " + err.message);
+    } finally {
+      $("uploadLandingPortraitBtn").disabled = false;
+      $("uploadLandingPortraitBtn").textContent = "Update Photo";
+      event.target.value = "";
+    }
+  });
+
+  $("removeLandingPortraitBtn").addEventListener("click", async () => {
+    if (!confirm("Remove the landing background photo? (The About photo will be used instead if it exists.)")) return;
+    try {
+      const { error } = await client.storage.from(BUCKET).remove([LANDING_PORTRAIT_PATH]);
+      if (error) throw error;
+      checkLandingPortrait();
+      message("dashboardMessage", "Landing background photo removed.", "ok");
     } catch (err) {
       message("dashboardMessage", "Could not remove photo: " + err.message);
     }
@@ -819,17 +885,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         thumbnailPath = thumb;
       }
 
-      const isHero = $("artIsHero").checked;
       const isPublished = $("artPublished").checked;
-
-      // Ensure only ONE artwork is ever marked as hero
-      if (isHero) {
-        const { error: resetHeroErr } = await client
-          .from("artworks")
-          .update({ is_hero: false })
-          .eq("is_hero", true);
-        if (resetHeroErr) throw resetHeroErr;
-      }
 
       const dimensions = normalizeDimensions($("artDimensions").value);
       const tags = parseTagList($("artTags").value);
@@ -847,8 +903,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
         year: $("artYear").value ? Number($("artYear").value) : null,
         image_path: imagePath,
         thumbnail_path: thumbnailPath,
-        is_published: isPublished,
-        is_hero: isHero && isPublished
+        is_published: isPublished
       };
 
       setBusy(true, "Saving…");
@@ -911,7 +966,6 @@ I take commissions for portraits, custom paintings, and other projects. If you h
           <div class="meta">${parts.map(escapeHtml).join(" · ")}</div>
           <div class="badges">
             <span class="status ${item.is_published ? "" : "off"}">${item.is_published ? "Published" : "Hidden"}</span>
-            ${item.is_hero ? '<span class="status hero-badge">★ Featured Hero</span>' : ""}
           </div>
           <div class="art-actions">
             <button class="btn secondary" data-edit="${escapeHtml(item.id)}" type="button">Edit</button>
@@ -972,7 +1026,6 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     $("formHeading").textContent = item ? "Edit artwork" : "Add artwork";
     $("saveBtn").textContent = "Save artwork";
     $("artPublished").checked = item ? item.is_published : true;
-    $("artIsHero").checked = item ? Boolean(item.is_hero) : false;
     $("artYear").value = new Date().getFullYear();
 
     populateCategoryDropdown(item ? item.category : "Acrylic");
@@ -1093,6 +1146,7 @@ I take commissions for portraits, custom paintings, and other projects. If you h
     $("dashboardView").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
     checkPortrait();
+    checkLandingPortrait();
     await Promise.all([loadArtworks(), loadPageSettings()]);
   }
 
