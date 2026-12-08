@@ -29,8 +29,10 @@ The same file also stores the gallery-look preference. Append `?gallery=plain` t
 site URL to preview the borderless layout without changing the saved setting.
 
 On both desktop and mobile the top of the public page shows the artist name over a translucent
-photo, which fades as you scroll. Use **Landing Background Photo** in Studio to choose that
-image; if it is empty, the About-section photo is used instead.
+photo, which fades as you scroll. Recent pieces also lean into the hero (a horizontal strip on
+small screens) so real work is visible without scrolling; click any of them to open it. Use
+**Landing Background Photo** in Studio to choose that image; if it is empty, the About-section
+photo is used instead.
 
 Artwork images display a diagonal Instagram watermark based on the Instagram URL in the
 landing-page settings. The watermark is an overlay, so the uploaded files stay clean.
